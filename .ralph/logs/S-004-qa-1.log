@@ -1,0 +1,3 @@
+$ test -f /tmp/ivla_registry.jsonl
+rc=0
+

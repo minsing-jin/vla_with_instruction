@@ -1,0 +1,46 @@
+{
+  "story_id": "S-004",
+  "attempt": 1,
+  "events": [
+    {
+      "phase": "builder",
+      "command": "pytest -q tests/test_experiment_registry.py tests/test_loss_loop.py",
+      "decision": "allow",
+      "reason": "build/test command",
+      "matched_rule": "^(python3?\\s+-m\\s+pytest|pytest|npm|pnpm|yarn|go\\s+test|cargo\\s+test).*",
+      "returncode": 0
+    },
+    {
+      "phase": "testsmith",
+      "command": "pytest -q tests/test_experiment_registry.py tests/test_loss_loop.py",
+      "decision": "allow",
+      "reason": "build/test command",
+      "matched_rule": "^(python3?\\s+-m\\s+pytest|pytest|npm|pnpm|yarn|go\\s+test|cargo\\s+test).*",
+      "returncode": 0
+    },
+    {
+      "phase": "verifier",
+      "command": "pytest -q tests/test_experiment_registry.py tests/test_loss_loop.py",
+      "decision": "allow",
+      "reason": "build/test command",
+      "matched_rule": "^(python3?\\s+-m\\s+pytest|pytest|npm|pnpm|yarn|go\\s+test|cargo\\s+test).*",
+      "returncode": 0
+    },
+    {
+      "phase": "review",
+      "command": "python3 -m instr_vla.cli experiment-log --registry /tmp/ivla_registry.jsonl --hypothesis 'rule text helps' --paper https://arxiv.org/abs/2212.06817 --metric success --value 0.5 >/dev/null",
+      "decision": "allow",
+      "reason": "no matching deny/ask rule; allow by default",
+      "matched_rule": "default_allow",
+      "returncode": 0
+    },
+    {
+      "phase": "qa",
+      "command": "test -f /tmp/ivla_registry.jsonl",
+      "decision": "allow",
+      "reason": "no matching deny/ask rule; allow by default",
+      "matched_rule": "default_allow",
+      "returncode": 0
+    }
+  ]
+}

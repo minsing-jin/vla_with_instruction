@@ -1,0 +1,226 @@
+{
+  "project": {
+    "title": "vla_with_instruction",
+    "goal": "Build a rule-conditioned, multi-game desktop VLA platform with optional tiny_vla execution and research-loop primitives."
+  },
+  "stories": [
+    {
+      "id": "S-001",
+      "title": "Core schemas and game specification",
+      "status": "done",
+      "priority": 1,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Provide normalized schemas for GameSpec, Observation, Intent, and AtomicAction",
+        "Support roundtrip serialization for all core schemas",
+        "Make rule text and control text first-class fields"
+      ],
+      "non_goals": [
+        "Full planner implementation"
+      ],
+      "constraints": [
+        "Keep schemas executor-friendly and transport-safe"
+      ],
+      "dependencies": [],
+      "risks": [
+        "Schema drift between strategist and executor"
+      ],
+      "success_metrics": [
+        "Schema tests pass"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_types.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_types.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_types.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli agent-roles >/dev/null"
+        ],
+        "qa_commands": [
+          "python3 -m instr_vla.cli resolve-tiny-vla >/dev/null"
+        ]
+      }
+    },
+    {
+      "id": "S-002",
+      "title": "Rule-conditioned strategist baseline",
+      "status": "done",
+      "priority": 2,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Prioritize HITL command when present",
+        "Fall back to rule-conditioned objective selection when HITL is absent",
+        "Emit deterministic intent outputs for identical inputs"
+      ],
+      "non_goals": [
+        "Learned strategist model"
+      ],
+      "constraints": [
+        "Baseline must be explainable and testable"
+      ],
+      "dependencies": [
+        "S-001"
+      ],
+      "risks": [
+        "Overly weak heuristics for unseen games"
+      ],
+      "success_metrics": [
+        "Strategist tests pass"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_strategist.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_strategist.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_strategist.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli baseline-intent --game-spec tests/fixtures/game_spec.json --observation tests/fixtures/observation.json --human-command 'click ready' >/dev/null"
+        ],
+        "qa_commands": [
+          "python3 -m instr_vla.cli baseline-intent --game-spec tests/fixtures/game_spec.json --observation tests/fixtures/observation.json >/dev/null"
+        ]
+      }
+    },
+    {
+      "id": "S-003",
+      "title": "Optional tiny_vla executor adapter",
+      "status": "done",
+      "priority": 3,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Detect installed tiny_vla or sibling path via environment variable",
+        "Report adapter availability without crashing when missing",
+        "Convert intents into executor-facing command payloads"
+      ],
+      "non_goals": [
+        "Tight runtime coupling to tiny_vla"
+      ],
+      "constraints": [
+        "tiny_vla remains optional"
+      ],
+      "dependencies": [
+        "S-001"
+      ],
+      "risks": [
+        "Import path ambiguity"
+      ],
+      "success_metrics": [
+        "Adapter tests pass"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_tiny_vla_adapter.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_tiny_vla_adapter.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_tiny_vla_adapter.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli resolve-tiny-vla >/dev/null"
+        ],
+        "qa_commands": [
+          "python3 -m instr_vla.cli resolve-tiny-vla >/dev/null"
+        ]
+      }
+    },
+    {
+      "id": "S-004",
+      "title": "Research loop primitives",
+      "status": "done",
+      "priority": 4,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Add experiment registry logging",
+        "Add strategy memory store with paper references",
+        "Add a reusable loss loop with convergence criteria"
+      ],
+      "non_goals": [
+        "Full distributed training system"
+      ],
+      "constraints": [
+        "Make results auditable and deterministic"
+      ],
+      "dependencies": [
+        "S-001"
+      ],
+      "risks": [
+        "Convergence criteria become misleading"
+      ],
+      "success_metrics": [
+        "Registry and loss-loop tests pass"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_experiment_registry.py tests/test_loss_loop.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_experiment_registry.py tests/test_loss_loop.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_experiment_registry.py tests/test_loss_loop.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli experiment-log --registry /tmp/ivla_registry.jsonl --hypothesis 'rule text helps' --paper https://arxiv.org/abs/2212.06817 --metric success --value 0.5 >/dev/null"
+        ],
+        "qa_commands": [
+          "test -f /tmp/ivla_registry.jsonl"
+        ]
+      }
+    },
+    {
+      "id": "S-005",
+      "title": "Agent roles and transports",
+      "status": "done",
+      "priority": 5,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Define expert-agent role registry",
+        "Add file-bus transport",
+        "Add Slack/Discord placeholders with clear extension points"
+      ],
+      "non_goals": [
+        "Live network integration"
+      ],
+      "constraints": [
+        "Keep transport abstraction separate from reasoning logic"
+      ],
+      "dependencies": [
+        "S-001"
+      ],
+      "risks": [
+        "Overcoupling agent orchestration and model logic"
+      ],
+      "success_metrics": [
+        "Role and transport tests pass"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_roles_and_bus.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_roles_and_bus.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_roles_and_bus.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli agent-roles >/dev/null"
+        ],
+        "qa_commands": [
+          "python3 -m instr_vla.cli agent-roles >/dev/null"
+        ]
+      }
+    }
+  ]
+}

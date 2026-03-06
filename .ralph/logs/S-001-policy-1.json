@@ -1,0 +1,46 @@
+{
+  "story_id": "S-001",
+  "attempt": 1,
+  "events": [
+    {
+      "phase": "builder",
+      "command": "pytest -q tests/test_types.py",
+      "decision": "allow",
+      "reason": "build/test command",
+      "matched_rule": "^(python3?\\s+-m\\s+pytest|pytest|npm|pnpm|yarn|go\\s+test|cargo\\s+test).*",
+      "returncode": 0
+    },
+    {
+      "phase": "testsmith",
+      "command": "pytest -q tests/test_types.py",
+      "decision": "allow",
+      "reason": "build/test command",
+      "matched_rule": "^(python3?\\s+-m\\s+pytest|pytest|npm|pnpm|yarn|go\\s+test|cargo\\s+test).*",
+      "returncode": 0
+    },
+    {
+      "phase": "verifier",
+      "command": "pytest -q tests/test_types.py",
+      "decision": "allow",
+      "reason": "build/test command",
+      "matched_rule": "^(python3?\\s+-m\\s+pytest|pytest|npm|pnpm|yarn|go\\s+test|cargo\\s+test).*",
+      "returncode": 0
+    },
+    {
+      "phase": "review",
+      "command": "python3 -m instr_vla.cli agent-roles >/dev/null",
+      "decision": "allow",
+      "reason": "no matching deny/ask rule; allow by default",
+      "matched_rule": "default_allow",
+      "returncode": 0
+    },
+    {
+      "phase": "qa",
+      "command": "python3 -m instr_vla.cli resolve-tiny-vla >/dev/null",
+      "decision": "allow",
+      "reason": "no matching deny/ask rule; allow by default",
+      "matched_rule": "default_allow",
+      "returncode": 0
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+$ pytest -q tests/test_types.py
+rc=0
+...                                                                      [100%]
+3 passed in 0.00s
+

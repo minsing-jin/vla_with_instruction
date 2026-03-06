@@ -1,0 +1,5 @@
+$ pytest -q tests/test_experiment_registry.py tests/test_loss_loop.py
+rc=0
+..                                                                       [100%]
+2 passed in 0.01s
+

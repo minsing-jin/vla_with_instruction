@@ -1,0 +1,14 @@
+{
+  "game_id": "demo-game",
+  "title": "Demo Game",
+  "genre": "desktop-strategy",
+  "rule_text": "Win by ending the turn after all required actions are complete.",
+  "control_text": "Left click to interact. Press space to end turn.",
+  "controls": [
+    {"name": "left_click", "trigger": "mouse_left", "device": "mouse", "description": "primary interaction"},
+    {"name": "end_turn", "trigger": "space", "device": "keyboard", "description": "end the current turn"}
+  ],
+  "win_conditions": ["end the turn safely"],
+  "lose_conditions": ["avoid clicking disabled actions"],
+  "allowed_action_types": ["CLICK", "KEY"]
+}

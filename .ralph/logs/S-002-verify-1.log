@@ -1,0 +1,5 @@
+$ pytest -q tests/test_strategist.py
+rc=0
+..                                                                       [100%]
+2 passed in 0.00s
+

@@ -1,0 +1,8 @@
+{
+  "timestamp": 1.0,
+  "frame_path": "frame.png",
+  "text_summary": "The end turn button is visible.",
+  "ui_elements": ["end turn button", "inventory"],
+  "cursor": [10, 20],
+  "metadata": {"window": "game"}
+}

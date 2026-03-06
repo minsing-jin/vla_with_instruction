@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vla-with-instruction"
+version = "0.1.0"
+description = "Rule-conditioned multi-game desktop VLA platform"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+tiny_vla = []
+
+[project.scripts]
+ivla = "instr_vla.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["instr_vla*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from instr_vla.agents.roles import default_roles
+from instr_vla.core.types import GameSpec, Observation
+from instr_vla.executor.tiny_vla_adapter import TinyVLAExecutorAdapter, resolve_tiny_vla
+from instr_vla.research.experiment import ExperimentRecord, ExperimentRegistry
+from instr_vla.strategist.baseline import RuleConditionedStrategist
+
+
+def cmd_agent_roles(_: argparse.Namespace) -> None:
+    print(json.dumps([role.to_dict() for role in default_roles()], indent=2))
+
+
+def cmd_resolve_tiny_vla(args: argparse.Namespace) -> None:
+    print(json.dumps(resolve_tiny_vla(args.path).__dict__, indent=2))
+
+
+def cmd_baseline_intent(args: argparse.Namespace) -> None:
+    game_spec = GameSpec.from_dict(json.loads(Path(args.game_spec).read_text(encoding="utf-8")))
+    observation = Observation.from_dict(json.loads(Path(args.observation).read_text(encoding="utf-8")))
+    intent = RuleConditionedStrategist().plan(game_spec, observation, args.human_command)
+    payload = intent.to_dict()
+    if args.resolve_executor:
+        payload["executor_command"] = TinyVLAExecutorAdapter(args.tiny_vla_path).intent_to_command(intent, game_spec)
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+
+
+def cmd_experiment_log(args: argparse.Namespace) -> None:
+    registry = ExperimentRegistry(args.registry)
+    record = ExperimentRecord(
+        experiment_id=args.experiment_id,
+        hypothesis=args.hypothesis,
+        papers=args.paper,
+        metric_name=args.metric,
+        metric_value=args.value,
+        notes=args.notes,
+    )
+    registry.append(record)
+    print(json.dumps(record.to_dict(), indent=2))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="ivla")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_roles = sub.add_parser("agent-roles")
+    p_roles.set_defaults(func=cmd_agent_roles)
+
+    p_resolve = sub.add_parser("resolve-tiny-vla")
+    p_resolve.add_argument("--path", default=None)
+    p_resolve.set_defaults(func=cmd_resolve_tiny_vla)
+
+    p_intent = sub.add_parser("baseline-intent")
+    p_intent.add_argument("--game-spec", required=True)
+    p_intent.add_argument("--observation", required=True)
+    p_intent.add_argument("--human-command", default=None)
+    p_intent.add_argument("--resolve-executor", action="store_true")
+    p_intent.add_argument("--tiny-vla-path", default=None)
+    p_intent.set_defaults(func=cmd_baseline_intent)
+
+    p_log = sub.add_parser("experiment-log")
+    p_log.add_argument("--registry", required=True)
+    p_log.add_argument("--experiment-id", default="exp-001")
+    p_log.add_argument("--hypothesis", required=True)
+    p_log.add_argument("--paper", action="append", default=[])
+    p_log.add_argument("--metric", required=True)
+    p_log.add_argument("--value", type=float, required=True)
+    p_log.add_argument("--notes", default="")
+    p_log.set_defaults(func=cmd_experiment_log)
+
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
