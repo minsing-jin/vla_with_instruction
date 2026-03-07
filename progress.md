@@ -14,3 +14,5 @@
 - 2026-03-07T01:30:00+09:00 done S-006 manual implementation and verification complete
 - 2026-03-07T01:40:00+09:00 start S-007 Desktop observation backends
 - 2026-03-07T01:55:00+09:00 done S-007 manual implementation and verification complete
+- 2026-03-07T02:05:00+09:00 start S-008 One-shot session runner
+- 2026-03-07T02:20:00+09:00 done S-008 manual implementation and verification complete

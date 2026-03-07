@@ -15,6 +15,7 @@ It targets whole-desktop games where the system receives game rules and controls
 - `instr_vla.specs`: heuristic compiler from raw rule/control text into `GameSpec`.
 - `instr_vla.desktop`: local desktop capture plus deterministic fixture capture.
 - `instr_vla.strategist`: rule-conditioned strategist baselines.
+- `instr_vla.session`: one-shot orchestration from raw text + observation to intent and executor command.
 - `instr_vla.executor`: executor abstraction and optional `tiny_vla` adapter.
 - `instr_vla.agents`: expert-agent role registry.
 - `instr_vla.comms`: file bus plus Slack/Discord placeholders.
@@ -64,12 +65,19 @@ python -m instr_vla.cli capture-observation \
   --ui-element "end turn button"
 ```
 
-Generate a baseline intent from a compiled spec:
+Run the whole one-shot flow from text instructions to intent and optional executor command:
 ```bash
-python -m instr_vla.cli baseline-intent \
-  --game-spec /tmp/battle_desk.json \
-  --observation examples/observation.json \
-  --human-command "click end turn" \
+python -m instr_vla.cli session-once \
+  --title "Arena Ops" \
+  --genre tactics \
+  --rule-text "Win: capture two zones. Lose: if all operatives are down." \
+  --control-text $'Left Click: select operative\nR: reload\nCTRL+1: control group one' \
+  --capture-backend fixture \
+  --image-path tests/fixtures/pixel.png \
+  --out-dir /tmp/ivla_session \
+  --summary "operators waiting" \
+  --ui-element "deploy button" \
+  --human-command "click deploy" \
   --resolve-executor
 ```
 

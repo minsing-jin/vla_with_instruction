@@ -17,14 +17,7 @@ class TinyVLAResolution:
     module_path: str | None = None
 
 
-def resolve_tiny_vla(explicit_path: str | None = None) -> TinyVLAResolution:
-    try:
-        module = importlib.import_module("vla")
-        return TinyVLAResolution(True, "imported from environment", getattr(module, "__file__", None))
-    except Exception:
-        pass
-
-    candidate = explicit_path or os.getenv("TINY_VLA_PATH") or "/Users/jinminseong/Desktop/tiny_vla"
+def _import_from_path(candidate: str) -> TinyVLAResolution:
     path = Path(candidate)
     if not path.exists():
         return TinyVLAResolution(False, f"tiny_vla path not found: {candidate}")
@@ -35,6 +28,20 @@ def resolve_tiny_vla(explicit_path: str | None = None) -> TinyVLAResolution:
         return TinyVLAResolution(True, "imported from optional path", getattr(module, "__file__", None))
     except Exception as exc:
         return TinyVLAResolution(False, f"failed to import optional tiny_vla: {exc}")
+
+
+def resolve_tiny_vla(explicit_path: str | None = None) -> TinyVLAResolution:
+    if explicit_path is not None:
+        return _import_from_path(explicit_path)
+
+    try:
+        module = importlib.import_module("vla")
+        return TinyVLAResolution(True, "imported from environment", getattr(module, "__file__", None))
+    except Exception:
+        pass
+
+    candidate = os.getenv("TINY_VLA_PATH") or "/Users/jinminseong/Desktop/tiny_vla"
+    return _import_from_path(candidate)
 
 
 class TinyVLAExecutorAdapter(ExecutorAdapter):

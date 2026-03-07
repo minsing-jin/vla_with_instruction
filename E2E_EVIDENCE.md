@@ -1,7 +1,7 @@
 # E2E Evidence
 
-- total_stories: 7
-- done: 7
+- total_stories: 8
+- done: 8
 - pending: 0
 
 ## Story Evidence
@@ -12,9 +12,10 @@
 - S-005: present
 - S-006: present
 - S-007: present
+- S-008: present
 
 ## Scenarios
 - Compile raw rules and controls into `GameSpec`
 - Capture deterministic fixture observations into normalized `Observation`
-- Generate baseline intent from compiled spec
+- Run a one-shot flow from text instructions to intent and optional executor command
 - Resolve optional `tiny_vla` executor adapter

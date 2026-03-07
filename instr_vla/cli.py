@@ -10,6 +10,7 @@ from instr_vla.desktop.fixture import FixtureDesktopObserver
 from instr_vla.desktop.local import LocalDesktopObserver
 from instr_vla.executor.tiny_vla_adapter import TinyVLAExecutorAdapter, resolve_tiny_vla
 from instr_vla.research.experiment import ExperimentRecord, ExperimentRegistry
+from instr_vla.session.runner import run_session_once
 from instr_vla.specs.compiler import compile_game_spec, load_text
 from instr_vla.strategist.baseline import RuleConditionedStrategist
 
@@ -17,6 +18,14 @@ from instr_vla.strategist.baseline import RuleConditionedStrategist
 def _parse_cursor(raw: str) -> tuple[int, int]:
     left, right = raw.split(",", 1)
     return int(left.strip()), int(right.strip())
+
+
+def _write_or_print(payload: dict, out_path: str | None) -> None:
+    rendered = json.dumps(payload, indent=2, ensure_ascii=False)
+    if out_path:
+        Path(out_path).write_text(rendered + "\n", encoding="utf-8")
+    else:
+        print(rendered)
 
 
 def cmd_agent_roles(_: argparse.Namespace) -> None:
@@ -37,11 +46,7 @@ def cmd_compile_game_spec(args: argparse.Namespace) -> None:
         control_text=control_text,
         game_id=args.game_id,
     )
-    payload = json.dumps(spec.to_dict(), indent=2, ensure_ascii=False)
-    if args.out:
-        Path(args.out).write_text(payload + "\n", encoding="utf-8")
-    else:
-        print(payload)
+    _write_or_print(spec.to_dict(), args.out)
 
 
 def cmd_capture_observation(args: argparse.Namespace) -> None:
@@ -59,6 +64,32 @@ def cmd_capture_observation(args: argparse.Namespace) -> None:
         ui_elements=args.ui_element,
     )
     print(json.dumps(observation.to_dict(), indent=2, ensure_ascii=False))
+
+
+def cmd_session_once(args: argparse.Namespace) -> None:
+    rule_text = load_text(args.rule_text, args.rule_text_file)
+    control_text = load_text(args.control_text, args.control_text_file)
+    observation = None
+    if args.observation_json:
+        observation = Observation.from_dict(json.loads(Path(args.observation_json).read_text(encoding="utf-8")))
+    bundle = run_session_once(
+        title=args.title,
+        genre=args.genre,
+        rule_text=rule_text,
+        control_text=control_text,
+        human_command=args.human_command,
+        observation=observation,
+        capture_backend=args.capture_backend,
+        out_dir=args.out_dir,
+        image_path=args.image_path,
+        cursor=_parse_cursor(args.cursor),
+        summary=args.summary,
+        ui_elements=args.ui_element,
+        game_id=args.game_id,
+        resolve_executor=args.resolve_executor,
+        tiny_vla_path=args.tiny_vla_path,
+    )
+    _write_or_print(bundle.to_dict(), args.out)
 
 
 def cmd_baseline_intent(args: argparse.Namespace) -> None:
@@ -115,6 +146,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_capture.add_argument("--ui-element", action="append", default=[])
     p_capture.add_argument("--cursor", default="0,0")
     p_capture.set_defaults(func=cmd_capture_observation)
+
+    p_session = sub.add_parser("session-once")
+    p_session.add_argument("--title", required=True)
+    p_session.add_argument("--genre", default="desktop")
+    p_session.add_argument("--game-id", default=None)
+    p_session.add_argument("--rule-text", default=None)
+    p_session.add_argument("--rule-text-file", default=None)
+    p_session.add_argument("--control-text", default=None)
+    p_session.add_argument("--control-text-file", default=None)
+    p_session.add_argument("--observation-json", default=None)
+    p_session.add_argument("--capture-backend", choices=["local", "fixture"], default="fixture")
+    p_session.add_argument("--image-path", default=None)
+    p_session.add_argument("--out-dir", default="/tmp/ivla_session")
+    p_session.add_argument("--summary", default="")
+    p_session.add_argument("--ui-element", action="append", default=[])
+    p_session.add_argument("--cursor", default="0,0")
+    p_session.add_argument("--human-command", default=None)
+    p_session.add_argument("--resolve-executor", action="store_true")
+    p_session.add_argument("--tiny-vla-path", default=None)
+    p_session.add_argument("--out", default=None)
+    p_session.set_defaults(func=cmd_session_once)
 
     p_intent = sub.add_parser("baseline-intent")
     p_intent.add_argument("--game-spec", required=True)

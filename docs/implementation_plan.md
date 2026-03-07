@@ -8,4 +8,5 @@
 6. Add tests covering schemas, strategist behavior, adapter resolution, registry logging, loss-loop convergence, and text-to-spec compilation.
 7. Normalize raw rules and controls into `GameSpec` before strategist/executor coupling.
 8. Add desktop observation backends with a local best-effort path and a deterministic fixture path.
-9. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.
+9. Add a one-shot session runner that compiles rules, obtains an observation, plans an intent, and emits an optional executor command.
+10. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.
