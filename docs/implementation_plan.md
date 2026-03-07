@@ -7,4 +7,5 @@
 5. Add CLI entrypoints for baseline planning, role inspection, experiment logging, adapter resolution, and game-spec compilation.
 6. Add tests covering schemas, strategist behavior, adapter resolution, registry logging, loss-loop convergence, and text-to-spec compilation.
 7. Normalize raw rules and controls into `GameSpec` before strategist/executor coupling.
-8. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.
+8. Add desktop observation backends with a local best-effort path and a deterministic fixture path.
+9. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.

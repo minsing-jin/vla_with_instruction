@@ -1,2 +1,3 @@
 - Normalize raw rule/control text into `GameSpec` before strategist or executor coupling.
 - Keep spec compilation deterministic so Ralph-loop verification does not depend on networked LLM behavior.
+- Provide fixture backends for desktop-specific modules so capture code can be regression-tested without a GUI session.

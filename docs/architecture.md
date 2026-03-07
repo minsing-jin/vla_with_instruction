@@ -2,6 +2,7 @@
 
 ## Recommended stack
 - `Rule/Control Compiler`: turns text rules and controls into normalized `GameSpec`.
+- `Desktop Observer`: captures the current desktop state into normalized `Observation` objects.
 - `Strategist`: reasons over `GameSpec`, observation summaries, and HITL commands to produce intents.
 - `Action Specialist`: executes low-latency actions, optionally through `tiny_vla`.
 - `Research Loop`: manages experiments, training strategy notes, evaluation evidence, and future Ralph-loop automation.

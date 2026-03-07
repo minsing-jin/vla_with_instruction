@@ -6,10 +6,17 @@ from pathlib import Path
 
 from instr_vla.agents.roles import default_roles
 from instr_vla.core.types import GameSpec, Observation
+from instr_vla.desktop.fixture import FixtureDesktopObserver
+from instr_vla.desktop.local import LocalDesktopObserver
 from instr_vla.executor.tiny_vla_adapter import TinyVLAExecutorAdapter, resolve_tiny_vla
 from instr_vla.research.experiment import ExperimentRecord, ExperimentRegistry
 from instr_vla.specs.compiler import compile_game_spec, load_text
 from instr_vla.strategist.baseline import RuleConditionedStrategist
+
+
+def _parse_cursor(raw: str) -> tuple[int, int]:
+    left, right = raw.split(",", 1)
+    return int(left.strip()), int(right.strip())
 
 
 def cmd_agent_roles(_: argparse.Namespace) -> None:
@@ -35,6 +42,23 @@ def cmd_compile_game_spec(args: argparse.Namespace) -> None:
         Path(args.out).write_text(payload + "\n", encoding="utf-8")
     else:
         print(payload)
+
+
+def cmd_capture_observation(args: argparse.Namespace) -> None:
+    if args.backend == "fixture":
+        observer = FixtureDesktopObserver(
+            args.image_path,
+            cursor=_parse_cursor(args.cursor),
+            metadata={"capture_mode": "offline-fixture"},
+        )
+    else:
+        observer = LocalDesktopObserver()
+    observation = observer.capture_observation(
+        args.out_dir,
+        text_summary=args.summary,
+        ui_elements=args.ui_element,
+    )
+    print(json.dumps(observation.to_dict(), indent=2, ensure_ascii=False))
 
 
 def cmd_baseline_intent(args: argparse.Namespace) -> None:
@@ -82,6 +106,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_compile.add_argument("--control-text-file", default=None)
     p_compile.add_argument("--out", default=None)
     p_compile.set_defaults(func=cmd_compile_game_spec)
+
+    p_capture = sub.add_parser("capture-observation")
+    p_capture.add_argument("--backend", choices=["local", "fixture"], default="local")
+    p_capture.add_argument("--out-dir", required=True)
+    p_capture.add_argument("--image-path", default=None)
+    p_capture.add_argument("--summary", default="")
+    p_capture.add_argument("--ui-element", action="append", default=[])
+    p_capture.add_argument("--cursor", default="0,0")
+    p_capture.set_defaults(func=cmd_capture_observation)
 
     p_intent = sub.add_parser("baseline-intent")
     p_intent.add_argument("--game-spec", required=True)

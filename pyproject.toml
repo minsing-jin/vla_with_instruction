@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+desktop = ["mss>=9.0", "pyautogui>=0.9"]
 tiny_vla = []
 
 [project.scripts]

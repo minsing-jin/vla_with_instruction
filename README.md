@@ -1,7 +1,7 @@
 # vla_with_instruction
 
 `vla_with_instruction` is a rule-conditioned, multi-game desktop agent platform.
-It targets whole-desktop games where the system receives game rules and controls as text, compiles them into a normalized `GameSpec`, plans high-level intents, and delegates low-latency execution to an action specialist.
+It targets whole-desktop games where the system receives game rules and controls as text, compiles them into a normalized `GameSpec`, captures desktop observations, plans high-level intents, and delegates low-latency execution to an action specialist.
 
 ## Design Goals
 - Generalize across desktop games through explicit `GameSpec` text conditioning.
@@ -13,6 +13,7 @@ It targets whole-desktop games where the system receives game rules and controls
 ## Architecture
 - `instr_vla.core`: schemas for `GameSpec`, `Observation`, `Intent`, `AtomicAction`.
 - `instr_vla.specs`: heuristic compiler from raw rule/control text into `GameSpec`.
+- `instr_vla.desktop`: local desktop capture plus deterministic fixture capture.
 - `instr_vla.strategist`: rule-conditioned strategist baselines.
 - `instr_vla.executor`: executor abstraction and optional `tiny_vla` adapter.
 - `instr_vla.agents`: expert-agent role registry.
@@ -28,6 +29,20 @@ export TINY_VLA_PATH=/Users/jinminseong/Desktop/tiny_vla
 python -m instr_vla.cli resolve-tiny-vla
 ```
 
+## Desktop capture
+Best-effort local capture uses the optional `desktop` extra.
+```bash
+pip install '.[desktop]'
+python -m instr_vla.cli capture-observation --backend local --out-dir /tmp/ivla_obs
+```
+
+macOS notes:
+- grant Screen Recording permission for capture
+- grant Accessibility permission for future input injection flows
+- run inside an active GUI session
+
+For deterministic offline tests and CI, use the fixture backend instead.
+
 ## Quickstart
 Compile text rules into a normalized `GameSpec`:
 ```bash
@@ -37,6 +52,16 @@ python -m instr_vla.cli compile-game-spec \
   --rule-text "Win: destroy the enemy HQ. Lose: if your HQ is destroyed." \
   --control-text $'Left Click: select unit\nRight Click: move selected unit\nSPACE: end turn' \
   --out /tmp/battle_desk.json
+```
+
+Capture a deterministic fixture observation:
+```bash
+python -m instr_vla.cli capture-observation \
+  --backend fixture \
+  --image-path tests/fixtures/pixel.png \
+  --out-dir /tmp/ivla_fixture_obs \
+  --summary "turn ready" \
+  --ui-element "end turn button"
 ```
 
 Generate a baseline intent from a compiled spec:

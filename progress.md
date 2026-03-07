@@ -12,3 +12,5 @@
 - 2026-03-06T08:39:56.288977+00:00 done S-005 attempts=1
 - 2026-03-07T01:20:00+09:00 start S-006 Compile raw rule and control text into GameSpec
 - 2026-03-07T01:30:00+09:00 done S-006 manual implementation and verification complete
+- 2026-03-07T01:40:00+09:00 start S-007 Desktop observation backends
+- 2026-03-07T01:55:00+09:00 done S-007 manual implementation and verification complete
