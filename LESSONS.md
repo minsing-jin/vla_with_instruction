@@ -1,2 +1,2 @@
-# LESSONS
-
+- Normalize raw rule/control text into `GameSpec` before strategist or executor coupling.
+- Keep spec compilation deterministic so Ralph-loop verification does not depend on networked LLM behavior.

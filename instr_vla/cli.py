@@ -8,6 +8,7 @@ from instr_vla.agents.roles import default_roles
 from instr_vla.core.types import GameSpec, Observation
 from instr_vla.executor.tiny_vla_adapter import TinyVLAExecutorAdapter, resolve_tiny_vla
 from instr_vla.research.experiment import ExperimentRecord, ExperimentRegistry
+from instr_vla.specs.compiler import compile_game_spec, load_text
 from instr_vla.strategist.baseline import RuleConditionedStrategist
 
 
@@ -17,6 +18,23 @@ def cmd_agent_roles(_: argparse.Namespace) -> None:
 
 def cmd_resolve_tiny_vla(args: argparse.Namespace) -> None:
     print(json.dumps(resolve_tiny_vla(args.path).__dict__, indent=2))
+
+
+def cmd_compile_game_spec(args: argparse.Namespace) -> None:
+    rule_text = load_text(args.rule_text, args.rule_text_file)
+    control_text = load_text(args.control_text, args.control_text_file)
+    spec = compile_game_spec(
+        title=args.title,
+        genre=args.genre,
+        rule_text=rule_text,
+        control_text=control_text,
+        game_id=args.game_id,
+    )
+    payload = json.dumps(spec.to_dict(), indent=2, ensure_ascii=False)
+    if args.out:
+        Path(args.out).write_text(payload + "\n", encoding="utf-8")
+    else:
+        print(payload)
 
 
 def cmd_baseline_intent(args: argparse.Namespace) -> None:
@@ -53,6 +71,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_resolve = sub.add_parser("resolve-tiny-vla")
     p_resolve.add_argument("--path", default=None)
     p_resolve.set_defaults(func=cmd_resolve_tiny_vla)
+
+    p_compile = sub.add_parser("compile-game-spec")
+    p_compile.add_argument("--title", required=True)
+    p_compile.add_argument("--genre", default="desktop")
+    p_compile.add_argument("--game-id", default=None)
+    p_compile.add_argument("--rule-text", default=None)
+    p_compile.add_argument("--rule-text-file", default=None)
+    p_compile.add_argument("--control-text", default=None)
+    p_compile.add_argument("--control-text-file", default=None)
+    p_compile.add_argument("--out", default=None)
+    p_compile.set_defaults(func=cmd_compile_game_spec)
 
     p_intent = sub.add_parser("baseline-intent")
     p_intent.add_argument("--game-spec", required=True)

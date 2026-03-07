@@ -221,6 +221,52 @@
           "python3 -m instr_vla.cli agent-roles >/dev/null"
         ]
       }
+    },
+    {
+      "id": "S-006",
+      "title": "Compile raw rule and control text into GameSpec",
+      "status": "done",
+      "priority": 6,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Accept raw rule text and control text without prebuilt JSON",
+        "Extract control bindings, win conditions, and lose conditions heuristically",
+        "Expose CLI command that writes compiled GameSpec JSON"
+      ],
+      "non_goals": [
+        "LLM-based semantic parsing"
+      ],
+      "constraints": [
+        "Compiler must be deterministic and work offline"
+      ],
+      "dependencies": [
+        "S-001",
+        "S-002"
+      ],
+      "risks": [
+        "Heuristic parsing misses unusual phrasing"
+      ],
+      "success_metrics": [
+        "Compiler tests pass",
+        "CLI compilation smoke passes"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_spec_compiler.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_spec_compiler.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_spec_compiler.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli compile-game-spec --title 'Battle Desk' --genre strategy --rule-text 'Win: destroy the HQ. Lose: if your HQ is destroyed.' --control-text $'Left Click: select unit\nSPACE: end turn' >/dev/null"
+        ],
+        "qa_commands": [
+          "python3 -m instr_vla.cli compile-game-spec --title 'Battle Desk' --genre strategy --rule-text 'Win: destroy the HQ. Lose: if your HQ is destroyed.' --control-text $'Left Click: select unit\nSPACE: end turn' --out /tmp/ivla_compiled_spec.json >/dev/null && test -f /tmp/ivla_compiled_spec.json"
+        ]
+      }
     }
   ]
 }

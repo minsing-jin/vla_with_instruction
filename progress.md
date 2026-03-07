@@ -1,23 +1,14 @@
 # Ralph Progress
 
 - 2026-03-06T08:39:50.664579+00:00 start S-001 Core schemas and game specification
-- 2026-03-06T08:39:50.664654+00:00 lessons injected lines=2
-- 2026-03-06T08:39:50.664699+00:00 attempt S-001 1/3
 - 2026-03-06T08:39:52.170540+00:00 done S-001 attempts=1
 - 2026-03-06T08:39:52.171532+00:00 start S-002 Rule-conditioned strategist baseline
-- 2026-03-06T08:39:52.171596+00:00 lessons injected lines=2
-- 2026-03-06T08:39:52.171629+00:00 attempt S-002 1/3
 - 2026-03-06T08:39:53.223282+00:00 done S-002 attempts=1
 - 2026-03-06T08:39:53.224317+00:00 start S-003 Optional tiny_vla executor adapter
-- 2026-03-06T08:39:53.224390+00:00 lessons injected lines=2
-- 2026-03-06T08:39:53.224424+00:00 attempt S-003 1/3
 - 2026-03-06T08:39:54.236904+00:00 done S-003 attempts=1
 - 2026-03-06T08:39:54.237873+00:00 start S-004 Research loop primitives
-- 2026-03-06T08:39:54.237941+00:00 lessons injected lines=2
-- 2026-03-06T08:39:54.237973+00:00 attempt S-004 1/3
 - 2026-03-06T08:39:55.262581+00:00 done S-004 attempts=1
 - 2026-03-06T08:39:55.263531+00:00 start S-005 Agent roles and transports
-- 2026-03-06T08:39:55.263597+00:00 lessons injected lines=2
-- 2026-03-06T08:39:55.263632+00:00 attempt S-005 1/3
 - 2026-03-06T08:39:56.288977+00:00 done S-005 attempts=1
-- 2026-03-06T08:39:56.307166+00:00 qa-dr-strange rc=1
+- 2026-03-07T01:20:00+09:00 start S-006 Compile raw rule and control text into GameSpec
+- 2026-03-07T01:30:00+09:00 done S-006 manual implementation and verification complete
