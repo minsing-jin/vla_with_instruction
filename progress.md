@@ -16,3 +16,5 @@
 - 2026-03-07T01:55:00+09:00 done S-007 manual implementation and verification complete
 - 2026-03-07T02:05:00+09:00 start S-008 One-shot session runner
 - 2026-03-07T02:20:00+09:00 done S-008 manual implementation and verification complete
+- 2026-03-09T12:05:00+09:00 start S-009 Persistent session run artifacts
+- 2026-03-09T12:20:00+09:00 done S-009 manual implementation and verification complete

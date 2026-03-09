@@ -15,7 +15,7 @@ It targets whole-desktop games where the system receives game rules and controls
 - `instr_vla.specs`: heuristic compiler from raw rule/control text into `GameSpec`.
 - `instr_vla.desktop`: local desktop capture plus deterministic fixture capture.
 - `instr_vla.strategist`: rule-conditioned strategist baselines.
-- `instr_vla.session`: one-shot orchestration from raw text + observation to intent and executor command.
+- `instr_vla.session`: one-shot orchestration and persistent run artifact logging.
 - `instr_vla.executor`: executor abstraction and optional `tiny_vla` adapter.
 - `instr_vla.agents`: expert-agent role registry.
 - `instr_vla.comms`: file bus plus Slack/Discord placeholders.
@@ -65,7 +65,7 @@ python -m instr_vla.cli capture-observation \
   --ui-element "end turn button"
 ```
 
-Run the whole one-shot flow from text instructions to intent and optional executor command:
+Run the whole one-shot flow and persist a run directory:
 ```bash
 python -m instr_vla.cli session-once \
   --title "Arena Ops" \
@@ -74,12 +74,21 @@ python -m instr_vla.cli session-once \
   --control-text $'Left Click: select operative\nR: reload\nCTRL+1: control group one' \
   --capture-backend fixture \
   --image-path tests/fixtures/pixel.png \
-  --out-dir /tmp/ivla_session \
+  --run-dir /tmp/ivla_session \
   --summary "operators waiting" \
   --ui-element "deploy button" \
   --human-command "click deploy" \
   --resolve-executor
 ```
+
+That creates:
+- `/tmp/ivla_session/manifest.json`
+- `/tmp/ivla_session/session_bundle.json`
+- `/tmp/ivla_session/game_spec.json`
+- `/tmp/ivla_session/observation.json`
+- `/tmp/ivla_session/intent.json`
+- `/tmp/ivla_session/executor_command.json`
+- `/tmp/ivla_session/frames/*`
 
 Inspect roles and run tests:
 ```bash

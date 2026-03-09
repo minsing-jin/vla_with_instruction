@@ -2,3 +2,4 @@
 - Keep spec compilation deterministic so Ralph-loop verification does not depend on networked LLM behavior.
 - Provide fixture backends for desktop-specific modules so capture code can be regression-tested without a GUI session.
 - Add one-shot orchestration early so later record/train/eval loops have a stable integration target.
+- Persist run artifacts as separate JSON files plus a manifest so future evaluators can consume partial outputs without reparsing a monolithic blob.

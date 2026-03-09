@@ -4,7 +4,7 @@
 - `Rule/Control Compiler`: turns text rules and controls into normalized `GameSpec`.
 - `Desktop Observer`: captures the current desktop state into normalized `Observation` objects.
 - `Strategist`: reasons over `GameSpec`, observation summaries, and HITL commands to produce intents.
-- `Session Runner`: orchestrates compiler -> observer -> strategist -> optional executor command generation.
+- `Session Runner`: orchestrates compiler -> observer -> strategist -> optional executor command generation and persists run artifacts.
 - `Action Specialist`: executes low-latency actions, optionally through `tiny_vla`.
 - `Research Loop`: manages experiments, training strategy notes, evaluation evidence, and future Ralph-loop automation.
 

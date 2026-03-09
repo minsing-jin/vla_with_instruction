@@ -10,6 +10,7 @@ from instr_vla.desktop.fixture import FixtureDesktopObserver
 from instr_vla.desktop.local import LocalDesktopObserver
 from instr_vla.executor.tiny_vla_adapter import TinyVLAExecutorAdapter, resolve_tiny_vla
 from instr_vla.research.experiment import ExperimentRecord, ExperimentRegistry
+from instr_vla.session.logging import persist_session_bundle
 from instr_vla.session.runner import run_session_once
 from instr_vla.specs.compiler import compile_game_spec, load_text
 from instr_vla.strategist.baseline import RuleConditionedStrategist
@@ -72,6 +73,7 @@ def cmd_session_once(args: argparse.Namespace) -> None:
     observation = None
     if args.observation_json:
         observation = Observation.from_dict(json.loads(Path(args.observation_json).read_text(encoding="utf-8")))
+    effective_out_dir = args.run_dir or args.out_dir
     bundle = run_session_once(
         title=args.title,
         genre=args.genre,
@@ -80,7 +82,7 @@ def cmd_session_once(args: argparse.Namespace) -> None:
         human_command=args.human_command,
         observation=observation,
         capture_backend=args.capture_backend,
-        out_dir=args.out_dir,
+        out_dir=effective_out_dir,
         image_path=args.image_path,
         cursor=_parse_cursor(args.cursor),
         summary=args.summary,
@@ -89,6 +91,8 @@ def cmd_session_once(args: argparse.Namespace) -> None:
         resolve_executor=args.resolve_executor,
         tiny_vla_path=args.tiny_vla_path,
     )
+    if args.run_dir:
+        persist_session_bundle(bundle, args.run_dir)
     _write_or_print(bundle.to_dict(), args.out)
 
 
@@ -159,6 +163,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_session.add_argument("--capture-backend", choices=["local", "fixture"], default="fixture")
     p_session.add_argument("--image-path", default=None)
     p_session.add_argument("--out-dir", default="/tmp/ivla_session")
+    p_session.add_argument("--run-dir", default=None)
     p_session.add_argument("--summary", default="")
     p_session.add_argument("--ui-element", action="append", default=[])
     p_session.add_argument("--cursor", default="0,0")
