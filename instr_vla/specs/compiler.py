@@ -101,6 +101,10 @@ def extract_win_conditions(rule_text: str) -> list[str]:
         _extract_pattern_items(
             rule_text,
             (
+                r"win:\s*([^.;\n]+)",
+                r"goal:\s*([^.;\n]+)",
+                r"objective:\s*([^.;\n]+)",
+                r"victory:\s*([^.;\n]+)",
                 r"win by ([^.;\n]+)",
                 r"to win[,]? ([^.;\n]+)",
                 r"victory when ([^.;\n]+)",
@@ -120,6 +124,10 @@ def extract_lose_conditions(rule_text: str) -> list[str]:
         _extract_pattern_items(
             rule_text,
             (
+                r"lose:\s*([^.;\n]+)",
+                r"failure:\s*([^.;\n]+)",
+                r"defeat:\s*([^.;\n]+)",
+                r"avoid:\s*([^.;\n]+)",
                 r"lose if ([^.;\n]+)",
                 r"you lose if ([^.;\n]+)",
                 r"fail if ([^.;\n]+)",

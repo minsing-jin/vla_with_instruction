@@ -1,0 +1,68 @@
+[
+  {
+    "case_id": "hitl_click",
+    "title": "Arena Ops",
+    "genre": "tactics",
+    "rule_text": "Win: click deploy. Lose: if all operatives are down.",
+    "control_text": "Left Click: select operative\nR: reload\nCTRL+1: control group one",
+    "observation": {
+      "timestamp": 1.0,
+      "frame_path": "tests/fixtures/pixel.png",
+      "text_summary": "deploy phase ready",
+      "ui_elements": ["deploy button"],
+      "cursor": [10, 20],
+      "metadata": {}
+    },
+    "human_command": "click deploy",
+    "expected": {
+      "intent_source": "hitl",
+      "objective_contains": "click deploy",
+      "action_type": "MOVE_TO",
+      "executor_skill": "CLICK_UI"
+    }
+  },
+  {
+    "case_id": "win_condition_press_key",
+    "title": "Relay Desk",
+    "genre": "strategy",
+    "rule_text": "Win: press SPACE to end turn. Lose: if the timer reaches zero.",
+    "control_text": "SPACE: end turn\nLeft Click: inspect panel",
+    "observation": {
+      "timestamp": 2.0,
+      "frame_path": "tests/fixtures/pixel.png",
+      "text_summary": "turn can be ended now",
+      "ui_elements": ["settings panel"],
+      "cursor": [4, 5],
+      "metadata": {}
+    },
+    "expected": {
+      "intent_source": "strategist",
+      "objective_contains": "press SPACE",
+      "action_type": "KEY",
+      "executor_skill": "PRESS_KEY",
+      "constraint_contains": "timer reaches zero"
+    }
+  },
+  {
+    "case_id": "win_condition_click",
+    "title": "Control Desk",
+    "genre": "sim",
+    "rule_text": "Win: click confirm. Lose: if the reactor overloads.",
+    "control_text": "Left Click: confirm action\nESC: cancel",
+    "observation": {
+      "timestamp": 3.0,
+      "frame_path": "tests/fixtures/pixel.png",
+      "text_summary": "confirm prompt visible",
+      "ui_elements": ["options menu"],
+      "cursor": [8, 9],
+      "metadata": {}
+    },
+    "expected": {
+      "intent_source": "strategist",
+      "objective_contains": "click confirm",
+      "action_type": "MOVE_TO",
+      "executor_skill": "CLICK_UI",
+      "constraint_contains": "reactor overloads"
+    }
+  }
+]

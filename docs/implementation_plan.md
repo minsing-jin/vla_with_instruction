@@ -10,4 +10,7 @@
 8. Add desktop observation backends with a local best-effort path and a deterministic fixture path.
 9. Add a one-shot session runner that compiles rules, obtains an observation, plans an intent, and emits an optional executor command.
 10. Persist one-shot runs as reusable artifact directories for future evaluator/trainer loops.
-11. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.
+11. Add action injection backends and a scripted atomic executor for dry-run execution.
+12. Add benchmark evaluation over deterministic fixture cases.
+13. Add an autoresearch-inspired self-improvement loop that searches strategist configs against benchmark objective.
+14. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.

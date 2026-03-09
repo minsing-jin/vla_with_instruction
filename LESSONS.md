@@ -3,3 +3,5 @@
 - Provide fixture backends for desktop-specific modules so capture code can be regression-tested without a GUI session.
 - Add one-shot orchestration early so later record/train/eval loops have a stable integration target.
 - Persist run artifacts as separate JSON files plus a manifest so future evaluators can consume partial outputs without reparsing a monolithic blob.
+- Use surrogate benchmarks only when they are deterministic and cheap enough to support repeated config search.
+- Put the baseline config inside the search space and keep trial ordering meaningful, or the loop will waste budget on local variants that cannot improve the key metric.

@@ -64,6 +64,7 @@ def run_session_once(
     game_id: str | None = None,
     resolve_executor: bool = False,
     tiny_vla_path: str | None = None,
+    strategist: RuleConditionedStrategist | None = None,
 ) -> SessionBundle:
     spec = compile_game_spec(
         title=title,
@@ -81,7 +82,8 @@ def run_session_once(
             summary=summary,
             ui_elements=ui_elements or [],
         )
-    intent = RuleConditionedStrategist().plan(spec, observation, human_command)
+    strategist_impl = strategist or RuleConditionedStrategist()
+    intent = strategist_impl.plan(spec, observation, human_command)
     executor_command = None
     if resolve_executor:
         executor_command = TinyVLAExecutorAdapter(tiny_vla_path).intent_to_command(intent, spec)

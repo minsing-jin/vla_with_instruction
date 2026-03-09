@@ -3,10 +3,14 @@
 ## Recommended stack
 - `Rule/Control Compiler`: turns text rules and controls into normalized `GameSpec`.
 - `Desktop Observer`: captures the current desktop state into normalized `Observation` objects.
-- `Strategist`: reasons over `GameSpec`, observation summaries, and HITL commands to produce intents.
+- `Strategist`: configurable deterministic policy over `GameSpec`, observation summaries, and HITL commands.
 - `Session Runner`: orchestrates compiler -> observer -> strategist -> optional executor command generation and persists run artifacts.
-- `Action Specialist`: executes low-latency actions, optionally through `tiny_vla`.
-- `Research Loop`: manages experiments, training strategy notes, evaluation evidence, and future Ralph-loop automation.
+- `Scripted Atomic Executor`: converts simple intents into concrete atomic actions for dry-run and surrogate evaluation.
+- `Action Injector`: dry-run logging or best-effort local GUI injection.
+- `Benchmark Evaluator`: scores the system on deterministic fixture cases.
+- `AutoImprove Loop`: bounded config search that keeps the best-scoring strategist config.
+- `Action Specialist`: optional `tiny_vla` backend for executor-facing command generation.
+- `Research Loop`: manages experiments, strategy notes, evaluation evidence, and future Ralph-loop automation.
 
 ## Why a split model
 A single large model is a bad fit for the target KPI because reasoning latency and action latency are coupled. The recommended split keeps planning low-frequency and execution high-frequency.

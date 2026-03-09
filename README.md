@@ -3,20 +3,26 @@
 `vla_with_instruction` is a rule-conditioned, multi-game desktop agent platform.
 It targets whole-desktop games where the system receives game rules and controls as text, compiles them into a normalized `GameSpec`, captures desktop observations, plans high-level intents, and delegates low-latency execution to an action specialist.
 
+The repository now also includes an `autoresearch`-inspired self-improvement loop that searches a bounded strategist config space against deterministic benchmark cases and keeps the best-scoring configuration.
+Source inspiration: https://github.com/karpathy/autoresearch
+
 ## Design Goals
 - Generalize across desktop games through explicit `GameSpec` text conditioning.
 - Support both autonomous play and immediate HITL commands.
 - Keep `tiny_vla` intact as an executor-only baseline.
 - Allow `tiny_vla` to be used as an optional executor backend.
-- Make research iteration first-class through experiment logging, agent roles, and loss-loop utilities.
+- Make research iteration first-class through experiment logging, benchmark evaluation, and bounded self-improvement loops.
 
 ## Architecture
 - `instr_vla.core`: schemas for `GameSpec`, `Observation`, `Intent`, `AtomicAction`.
 - `instr_vla.specs`: heuristic compiler from raw rule/control text into `GameSpec`.
 - `instr_vla.desktop`: local desktop capture plus deterministic fixture capture.
-- `instr_vla.strategist`: rule-conditioned strategist baselines.
+- `instr_vla.strategist`: configurable deterministic strategist baseline.
 - `instr_vla.session`: one-shot orchestration and persistent run artifact logging.
-- `instr_vla.executor`: executor abstraction and optional `tiny_vla` adapter.
+- `instr_vla.executor`: scripted atomic executor plus optional `tiny_vla` adapter.
+- `instr_vla.inject`: dry-run and local action injection backends.
+- `instr_vla.eval`: surrogate benchmark evaluator.
+- `instr_vla.autoresearch`: bounded config-search self-improvement loop.
 - `instr_vla.agents`: expert-agent role registry.
 - `instr_vla.comms`: file bus plus Slack/Discord placeholders.
 - `instr_vla.research`: experiment registry and strategy memory.
@@ -30,8 +36,8 @@ export TINY_VLA_PATH=/Users/jinminseong/Desktop/tiny_vla
 python -m instr_vla.cli resolve-tiny-vla
 ```
 
-## Desktop capture
-Best-effort local capture uses the optional `desktop` extra.
+## Desktop capture and injection
+Best-effort local capture/injection uses the optional `desktop` extra.
 ```bash
 pip install '.[desktop]'
 python -m instr_vla.cli capture-observation --backend local --out-dir /tmp/ivla_obs
@@ -39,10 +45,10 @@ python -m instr_vla.cli capture-observation --backend local --out-dir /tmp/ivla_
 
 macOS notes:
 - grant Screen Recording permission for capture
-- grant Accessibility permission for future input injection flows
+- grant Accessibility permission for input injection
 - run inside an active GUI session
 
-For deterministic offline tests and CI, use the fixture backend instead.
+For deterministic offline tests and CI, use the fixture backend and dry-run injector instead.
 
 ## Quickstart
 Compile text rules into a normalized `GameSpec`:
@@ -55,17 +61,7 @@ python -m instr_vla.cli compile-game-spec \
   --out /tmp/battle_desk.json
 ```
 
-Capture a deterministic fixture observation:
-```bash
-python -m instr_vla.cli capture-observation \
-  --backend fixture \
-  --image-path tests/fixtures/pixel.png \
-  --out-dir /tmp/ivla_fixture_obs \
-  --summary "turn ready" \
-  --ui-element "end turn button"
-```
-
-Run the whole one-shot flow and persist a run directory:
+Run the one-shot flow and persist a run directory:
 ```bash
 python -m instr_vla.cli session-once \
   --title "Arena Ops" \
@@ -81,21 +77,44 @@ python -m instr_vla.cli session-once \
   --resolve-executor
 ```
 
-That creates:
-- `/tmp/ivla_session/manifest.json`
-- `/tmp/ivla_session/session_bundle.json`
-- `/tmp/ivla_session/game_spec.json`
-- `/tmp/ivla_session/observation.json`
-- `/tmp/ivla_session/intent.json`
-- `/tmp/ivla_session/executor_command.json`
-- `/tmp/ivla_session/frames/*`
+Generate atomic actions from the same flow and dry-run inject them:
+```bash
+python -m instr_vla.cli session-actions \
+  --title "Arena Ops" \
+  --genre tactics \
+  --rule-text "Win: click deploy." \
+  --control-text $'Left Click: select operative' \
+  --observation-json tests/fixtures/observation.json \
+  --out /tmp/ivla_actions.json
+python -m instr_vla.cli inject-actions \
+  --backend dry-run \
+  --actions-file /tmp/ivla_actions.json \
+  --log-path /tmp/ivla_actions.jsonl
+```
+
+Run the benchmark and self-improvement loop:
+```bash
+python -m instr_vla.cli benchmark --cases examples/benchmark_cases.json
+python -m instr_vla.cli auto-improve \
+  --cases examples/benchmark_cases.json \
+  --run-dir /tmp/ivla_auto \
+  --max-trials 6
+```
 
 Inspect roles and run tests:
 ```bash
 python -m instr_vla.cli agent-roles
-python -m instr_vla.cli resolve-tiny-vla
 pytest -q
 ```
+
+## Autoresearch-style outputs
+`auto-improve` writes:
+- `best_config.json`
+- `best_summary.json`
+- `ledger.jsonl`
+- `experiment_registry.jsonl`
+- `result.json`
+- `program.md`
 
 ## Research Seeds
 The default strategy is inspired by:
@@ -110,3 +129,4 @@ The default strategy is inspired by:
 - Diffusion Policy: https://arxiv.org/abs/2303.04137
 - AutoGen: https://arxiv.org/abs/2308.08155
 - MetaGPT: https://arxiv.org/abs/2308.00352
+- AutoResearch inspiration: https://github.com/karpathy/autoresearch

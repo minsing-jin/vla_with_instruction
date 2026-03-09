@@ -403,6 +403,141 @@
           "python3 -m instr_vla.cli session-once --title 'Arena Ops' --genre tactics --rule-text 'Win: capture two zones. Lose: if all operatives are down.' --control-text $'Left Click: select operative\nR: reload\nCTRL+1: control group one' --capture-backend fixture --image-path tests/fixtures/pixel.png --run-dir /tmp/ivla_session_artifacts --summary 'operators waiting' --ui-element 'deploy button' --human-command 'click deploy' --resolve-executor >/dev/null && test -f /tmp/ivla_session_artifacts/manifest.json"
         ]
       }
+    },
+    {
+      "id": "S-010",
+      "title": "Action injection backends",
+      "status": "done",
+      "priority": 10,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Add deterministic dry-run action injector",
+        "Add best-effort local action injector with clear dependency errors",
+        "Expose CLI command for injecting atomic action lists"
+      ],
+      "non_goals": [
+        "Learning-based action grounding"
+      ],
+      "constraints": [
+        "Local injection must only support concrete atomic actions"
+      ],
+      "dependencies": [
+        "S-008"
+      ],
+      "risks": [
+        "High-level intent may not be directly executable without grounding"
+      ],
+      "success_metrics": [
+        "Injection tests pass",
+        "Dry-run injection CLI smoke passes"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_injection.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_injection.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_injection.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli session-actions --title 'Arena Ops' --genre tactics --rule-text 'Win: click deploy.' --control-text $'Left Click: select operative' --observation-json tests/fixtures/observation.json >/tmp/ivla_actions.json && python3 -m instr_vla.cli inject-actions --backend dry-run --actions-file /tmp/ivla_actions.json --log-path /tmp/ivla_actions.jsonl >/dev/null"
+        ],
+        "qa_commands": [
+          "test -f /tmp/ivla_actions.jsonl"
+        ]
+      }
+    },
+    {
+      "id": "S-011",
+      "title": "Benchmark evaluator",
+      "status": "done",
+      "priority": 11,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Run deterministic benchmark cases over strategist plus scripted executor",
+        "Report surrogate metrics including success, actionability, and latency",
+        "Expose CLI command for benchmark evaluation"
+      ],
+      "non_goals": [
+        "Real gameplay rollout evaluation"
+      ],
+      "constraints": [
+        "Benchmark must run offline from fixture cases"
+      ],
+      "dependencies": [
+        "S-010"
+      ],
+      "risks": [
+        "Surrogate metrics may diverge from real gameplay"
+      ],
+      "success_metrics": [
+        "Benchmark tests pass",
+        "Benchmark CLI smoke passes"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_benchmark.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_benchmark.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_benchmark.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli benchmark --cases examples/benchmark_cases.json >/dev/null"
+        ],
+        "qa_commands": [
+          "python3 -m instr_vla.cli benchmark --cases examples/benchmark_cases.json --out /tmp/ivla_benchmark.json >/dev/null && test -f /tmp/ivla_benchmark.json"
+        ]
+      }
+    },
+    {
+      "id": "S-012",
+      "title": "Autoresearch-inspired self-improvement loop",
+      "status": "done",
+      "priority": 12,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Search a bounded strategist config space against benchmark objective",
+        "Persist ledger, best config, and best summary under a run directory",
+        "Use a program document inspired by karpathy/autoresearch"
+      ],
+      "non_goals": [
+        "Autonomous code editing by an LLM inside this repo"
+      ],
+      "constraints": [
+        "Improvement loop must be deterministic and bounded by max-trials"
+      ],
+      "dependencies": [
+        "S-011"
+      ],
+      "risks": [
+        "Overfitting to the surrogate benchmark"
+      ],
+      "success_metrics": [
+        "Auto-improve tests pass",
+        "Best score improves or stays non-worse"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_auto_improve.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_auto_improve.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_auto_improve.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli auto-improve --cases examples/benchmark_cases.json --run-dir /tmp/ivla_auto_review --max-trials 6 >/dev/null"
+        ],
+        "qa_commands": [
+          "test -f /tmp/ivla_auto_review/best_config.json && test -f /tmp/ivla_auto_review/ledger.jsonl"
+        ]
+      }
     }
   ]
 }
