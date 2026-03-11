@@ -3,7 +3,10 @@
 `vla_with_instruction` is a rule-conditioned, multi-game desktop agent platform.
 It targets whole-desktop games where the system receives game rules and controls as text, compiles them into a normalized `GameSpec`, captures desktop observations, plans high-level intents, and delegates low-latency execution to an action specialist.
 
-The repository now also includes an `autoresearch`-inspired self-improvement loop that searches a bounded strategist config space against deterministic benchmark cases and keeps the best-scoring configuration.
+The repository now includes two self-improvement layers inspired by `autoresearch`:
+- strategist config search over deterministic benchmark cases
+- learned policy recipe tuning over labeled action cases
+
 Source inspiration: https://github.com/karpathy/autoresearch
 
 ## Design Goals
@@ -11,7 +14,7 @@ Source inspiration: https://github.com/karpathy/autoresearch
 - Support both autonomous play and immediate HITL commands.
 - Keep `tiny_vla` intact as an executor-only baseline.
 - Allow `tiny_vla` to be used as an optional executor backend.
-- Make research iteration first-class through experiment logging, benchmark evaluation, and bounded self-improvement loops.
+- Make research iteration first-class through experiment logging, benchmark evaluation, bounded self-improvement loops, and lightweight learned-policy tuning.
 
 ## Architecture
 - `instr_vla.core`: schemas for `GameSpec`, `Observation`, `Intent`, `AtomicAction`.
@@ -22,7 +25,8 @@ Source inspiration: https://github.com/karpathy/autoresearch
 - `instr_vla.executor`: scripted atomic executor plus optional `tiny_vla` adapter.
 - `instr_vla.inject`: dry-run and local action injection backends.
 - `instr_vla.eval`: surrogate benchmark evaluator.
-- `instr_vla.autoresearch`: bounded config-search self-improvement loop.
+- `instr_vla.policy`: dependency-free learned policy dataset/model/train stack.
+- `instr_vla.autoresearch`: bounded config-search and learned-policy recipe tuning loops.
 - `instr_vla.agents`: expert-agent role registry.
 - `instr_vla.comms`: file bus plus Slack/Discord placeholders.
 - `instr_vla.research`: experiment registry and strategy memory.
@@ -77,7 +81,7 @@ python -m instr_vla.cli session-once \
   --resolve-executor
 ```
 
-Generate atomic actions from the same flow and dry-run inject them:
+Generate atomic actions and dry-run inject them:
 ```bash
 python -m instr_vla.cli session-actions \
   --title "Arena Ops" \
@@ -92,7 +96,7 @@ python -m instr_vla.cli inject-actions \
   --log-path /tmp/ivla_actions.jsonl
 ```
 
-Run the benchmark and self-improvement loop:
+Run strategist benchmark and config search:
 ```bash
 python -m instr_vla.cli benchmark --cases examples/benchmark_cases.json
 python -m instr_vla.cli auto-improve \
@@ -101,13 +105,24 @@ python -m instr_vla.cli auto-improve \
   --max-trials 6
 ```
 
+Train and tune the lightweight learned policy:
+```bash
+python -m instr_vla.cli train-policy \
+  --cases examples/policy_cases.json \
+  --out-dir /tmp/ivla_policy
+python -m instr_vla.cli tune-policy \
+  --cases examples/policy_cases.json \
+  --run-dir /tmp/ivla_policy_tune \
+  --max-trials 8
+```
+
 Inspect roles and run tests:
 ```bash
 python -m instr_vla.cli agent-roles
 pytest -q
 ```
 
-## Autoresearch-style outputs
+## Self-improvement outputs
 `auto-improve` writes:
 - `best_config.json`
 - `best_summary.json`
@@ -115,6 +130,14 @@ pytest -q
 - `experiment_registry.jsonl`
 - `result.json`
 - `program.md`
+
+`tune-policy` writes:
+- `best_recipe.json`
+- `best_model.json`
+- `best_val_metrics.json`
+- `policy_ledger.jsonl`
+- `result.json`
+- `policy_program.md`
 
 ## Research Seeds
 The default strategy is inspired by:

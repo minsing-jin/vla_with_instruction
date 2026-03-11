@@ -5,3 +5,4 @@
 - Persist run artifacts as separate JSON files plus a manifest so future evaluators can consume partial outputs without reparsing a monolithic blob.
 - Use surrogate benchmarks only when they are deterministic and cheap enough to support repeated config search.
 - Put the baseline config inside the search space and keep trial ordering meaningful, or the loop will waste budget on local variants that cannot improve the key metric.
+- When heavy ML dependencies are unavailable, ship a dependency-free learned-policy path first so train/eval/tune contracts can still be exercised end-to-end.

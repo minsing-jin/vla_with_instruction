@@ -538,6 +538,96 @@
           "test -f /tmp/ivla_auto_review/best_config.json && test -f /tmp/ivla_auto_review/ledger.jsonl"
         ]
       }
+    },
+    {
+      "id": "S-013",
+      "title": "Lightweight learned policy training",
+      "status": "done",
+      "priority": 13,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Add dependency-free learned policy dataset and model modules",
+        "Train and export a policy model from labeled cases",
+        "Expose CLI command for training and artifact export"
+      ],
+      "non_goals": [
+        "Neural VLM/VLA weight training"
+      ],
+      "constraints": [
+        "Training must work without torch or numpy"
+      ],
+      "dependencies": [
+        "S-011"
+      ],
+      "risks": [
+        "Simple text model may underfit richer action grounding"
+      ],
+      "success_metrics": [
+        "Policy training tests pass",
+        "Train-policy CLI smoke passes"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_policy_training.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_policy_training.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_policy_training.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli train-policy --cases examples/policy_cases.json --out-dir /tmp/ivla_policy_review >/dev/null"
+        ],
+        "qa_commands": [
+          "test -f /tmp/ivla_policy_review/model.json && test -f /tmp/ivla_policy_review/val_metrics.json"
+        ]
+      }
+    },
+    {
+      "id": "S-014",
+      "title": "Learned policy recipe tuning loop",
+      "status": "done",
+      "priority": 14,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Search a bounded recipe space for the learned policy",
+        "Persist best recipe, best model, and tuning ledger",
+        "Expose CLI command for recipe tuning"
+      ],
+      "non_goals": [
+        "Full-scale gradient hyperparameter search"
+      ],
+      "constraints": [
+        "Tuning loop must stay deterministic and bounded"
+      ],
+      "dependencies": [
+        "S-013"
+      ],
+      "risks": [
+        "Recipe tuning may overfit small case sets"
+      ],
+      "success_metrics": [
+        "Policy tuning tests pass",
+        "Tune-policy improves or matches baseline accuracy"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_policy_tune.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_policy_tune.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_policy_tune.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli tune-policy --cases examples/policy_cases.json --run-dir /tmp/ivla_policy_tune_review --max-trials 8 >/dev/null"
+        ],
+        "qa_commands": [
+          "test -f /tmp/ivla_policy_tune_review/best_recipe.json && test -f /tmp/ivla_policy_tune_review/policy_ledger.jsonl"
+        ]
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 # E2E Evidence
 
-- total_stories: 12
-- done: 12
+- total_stories: 14
+- done: 14
 - pending: 0
 
 ## Story Evidence
@@ -17,6 +17,8 @@
 - S-010: present
 - S-011: present
 - S-012: present
+- S-013: present
+- S-014: present
 
 ## Scenarios
 - Compile raw rules and controls into `GameSpec`
@@ -25,5 +27,7 @@
 - Persist one-shot runs as reusable artifact directories
 - Dry-run inject atomic actions
 - Benchmark strategist plus scripted executor on deterministic cases
-- Run autoresearch-inspired self-improvement loop and persist the best config
+- Run autoresearch-inspired strategist config search and persist the best config
+- Train a lightweight learned policy from labeled cases
+- Tune learned-policy recipes and persist the best model
 - Resolve optional `tiny_vla` executor adapter

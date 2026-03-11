@@ -24,3 +24,7 @@
 - 2026-03-09T13:20:00+09:00 done S-011 manual implementation and verification complete
 - 2026-03-09T13:20:00+09:00 start S-012 Autoresearch-inspired self-improvement loop
 - 2026-03-09T13:40:00+09:00 done S-012 manual implementation and verification complete
+- 2026-03-11T11:10:00+09:00 start S-013 Lightweight learned policy training
+- 2026-03-11T11:30:00+09:00 done S-013 manual implementation and verification complete
+- 2026-03-11T11:30:00+09:00 start S-014 Learned policy recipe tuning loop
+- 2026-03-11T11:50:00+09:00 done S-014 manual implementation and verification complete

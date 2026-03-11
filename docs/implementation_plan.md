@@ -13,4 +13,6 @@
 11. Add action injection backends and a scripted atomic executor for dry-run execution.
 12. Add benchmark evaluation over deterministic fixture cases.
 13. Add an autoresearch-inspired self-improvement loop that searches strategist configs against benchmark objective.
-14. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.
+14. Add a dependency-free learned policy training path over labeled cases.
+15. Add a bounded recipe-tuning loop for the learned policy.
+16. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.

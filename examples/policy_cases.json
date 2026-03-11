@@ -1,0 +1,56 @@
+[
+  {
+    "case_id": "click_deploy",
+    "rule_text": "Win: click deploy to start the round.",
+    "control_text": "Left Click: activate a button",
+    "text_summary": "deployment prompt visible",
+    "ui_elements": ["deploy button"],
+    "human_command": null,
+    "label": "CLICK_UI"
+  },
+  {
+    "case_id": "type_chat",
+    "rule_text": "Win: type hello into chat.",
+    "control_text": "Keyboard text input sends chat messages",
+    "text_summary": "chat box focused",
+    "ui_elements": ["chat box"],
+    "human_command": null,
+    "label": "TYPE_TEXT"
+  },
+  {
+    "case_id": "press_space",
+    "rule_text": "Win: press SPACE to end turn.",
+    "control_text": "SPACE: end turn",
+    "text_summary": "turn can be ended now",
+    "ui_elements": ["settings panel"],
+    "human_command": null,
+    "label": "PRESS_KEY"
+  },
+  {
+    "case_id": "click_confirm",
+    "rule_text": "Win: click confirm to accept the mission.",
+    "control_text": "Left Click: confirm action",
+    "text_summary": "confirmation dialog open",
+    "ui_elements": ["confirm button"],
+    "human_command": null,
+    "label": "CLICK_UI"
+  },
+  {
+    "case_id": "press_escape",
+    "rule_text": "Lose: if the alarm keeps ringing. Press ESC to cancel the alarm.",
+    "control_text": "ESC: cancel current dialog",
+    "text_summary": "alarm is active",
+    "ui_elements": ["alarm panel"],
+    "human_command": null,
+    "label": "PRESS_KEY"
+  },
+  {
+    "case_id": "click_ready",
+    "rule_text": "Win: click ready to queue for the match.",
+    "control_text": "Left Click: interact with menu buttons",
+    "text_summary": "lobby is idle",
+    "ui_elements": ["ready button"],
+    "human_command": null,
+    "label": "CLICK_UI"
+  }
+]

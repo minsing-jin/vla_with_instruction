@@ -8,18 +8,8 @@
 - `Scripted Atomic Executor`: converts simple intents into concrete atomic actions for dry-run and surrogate evaluation.
 - `Action Injector`: dry-run logging or best-effort local GUI injection.
 - `Benchmark Evaluator`: scores the system on deterministic fixture cases.
-- `AutoImprove Loop`: bounded config search that keeps the best-scoring strategist config.
+- `Config Search Loop`: bounded strategist config search that keeps the best-scoring configuration.
+- `Learned Policy`: dependency-free action-label model over labeled text/observation cases.
+- `Policy Tuning Loop`: bounded recipe search that keeps the best validation-accuracy model.
 - `Action Specialist`: optional `tiny_vla` backend for executor-facing command generation.
 - `Research Loop`: manages experiments, strategy notes, evaluation evidence, and future Ralph-loop automation.
-
-## Why a split model
-A single large model is a bad fit for the target KPI because reasoning latency and action latency are coupled. The recommended split keeps planning low-frequency and execution high-frequency.
-
-## Expert agents
-- `research_lead`: proposes experiments grounded in papers.
-- `data_curator`: improves dataset coverage, DAgger criteria, and hard-negative mining.
-- `trainer`: owns training recipes and convergence criteria.
-- `evaluator`: owns generalization, latency, and failure-pack metrics.
-- `strategist_architect`: evolves prompt/game-spec structure for rule conditioning.
-- `safety_reviewer`: forbidden actions, recovery policy, and stuck heuristics.
-- `coordination_bot`: bridges file artifacts and Slack/Discord transports.

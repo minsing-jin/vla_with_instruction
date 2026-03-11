@@ -6,6 +6,7 @@ from pathlib import Path
 
 from instr_vla.agents.roles import default_roles
 from instr_vla.autoresearch.loop import run_auto_improve
+from instr_vla.autoresearch.policy_loop import run_policy_tuning
 from instr_vla.core.types import AtomicAction, GameSpec, Observation
 from instr_vla.desktop.fixture import FixtureDesktopObserver
 from instr_vla.desktop.local import LocalDesktopObserver
@@ -14,6 +15,8 @@ from instr_vla.executor.scripted import ScriptedAtomicExecutor
 from instr_vla.executor.tiny_vla_adapter import TinyVLAExecutorAdapter, resolve_tiny_vla
 from instr_vla.inject.dry_run import DryRunActionInjector
 from instr_vla.inject.local import LocalActionInjector
+from instr_vla.policy.model import PolicyRecipeConfig
+from instr_vla.policy.train import train_policy_from_cases
 from instr_vla.research.experiment import ExperimentRecord, ExperimentRegistry
 from instr_vla.session.logging import persist_session_bundle
 from instr_vla.session.runner import run_session_once
@@ -38,6 +41,12 @@ def _load_strategist_config(path: str | None) -> StrategistConfig:
     if not path:
         return StrategistConfig()
     return StrategistConfig.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def _load_policy_recipe(path: str | None) -> PolicyRecipeConfig:
+    if not path:
+        return PolicyRecipeConfig()
+    return PolicyRecipeConfig.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def cmd_agent_roles(_: argparse.Namespace) -> None:
@@ -149,6 +158,16 @@ def cmd_inject_actions(args: argparse.Namespace) -> None:
 def cmd_benchmark(args: argparse.Namespace) -> None:
     summary = run_benchmark(args.cases, strategist_config=_load_strategist_config(args.strategist_config))
     _write_or_print(summary.to_dict(), args.out)
+
+
+def cmd_train_policy(args: argparse.Namespace) -> None:
+    result = train_policy_from_cases(cases_path=args.cases, out_dir=args.out_dir, recipe=_load_policy_recipe(args.recipe_config))
+    _write_or_print(result, args.out)
+
+
+def cmd_tune_policy(args: argparse.Namespace) -> None:
+    result = run_policy_tuning(cases_path=args.cases, run_dir=args.run_dir, max_trials=args.max_trials, program_path=args.program)
+    _write_or_print(result, args.out)
 
 
 def cmd_auto_improve(args: argparse.Namespace) -> None:
@@ -270,6 +289,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--strategist-config", default=None)
     p_bench.add_argument("--out", default=None)
     p_bench.set_defaults(func=cmd_benchmark)
+
+    p_train = sub.add_parser("train-policy")
+    p_train.add_argument("--cases", required=True)
+    p_train.add_argument("--out-dir", required=True)
+    p_train.add_argument("--recipe-config", default=None)
+    p_train.add_argument("--out", default=None)
+    p_train.set_defaults(func=cmd_train_policy)
+
+    p_tune = sub.add_parser("tune-policy")
+    p_tune.add_argument("--cases", required=True)
+    p_tune.add_argument("--run-dir", required=True)
+    p_tune.add_argument("--max-trials", type=int, default=8)
+    p_tune.add_argument("--program", default="policy_program.md")
+    p_tune.add_argument("--out", default=None)
+    p_tune.set_defaults(func=cmd_tune_policy)
 
     p_improve = sub.add_parser("auto-improve")
     p_improve.add_argument("--cases", required=True)
