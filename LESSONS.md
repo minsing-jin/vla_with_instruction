@@ -6,3 +6,5 @@
 - Use surrogate benchmarks only when they are deterministic and cheap enough to support repeated config search.
 - Put the baseline config inside the search space and keep trial ordering meaningful, or the loop will waste budget on local variants that cannot improve the key metric.
 - When heavy ML dependencies are unavailable, ship a dependency-free learned-policy path first so train/eval/tune contracts can still be exercised end-to-end.
+- If expert agents only emit free-form text, the loop stalls; convert discussion into structured per-role messages and a concrete next-plan artifact.
+- Keep the combined research cycle bounded and file-backed so later Slack or Discord relays do not become a hard dependency for verification.

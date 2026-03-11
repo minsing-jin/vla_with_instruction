@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from instr_vla.agents.roles import default_roles
+from instr_vla.autoresearch.cycle import run_research_cycle
 from instr_vla.autoresearch.loop import run_auto_improve
 from instr_vla.autoresearch.policy_loop import run_policy_tuning
 from instr_vla.core.types import AtomicAction, GameSpec, Observation
@@ -170,6 +171,19 @@ def cmd_tune_policy(args: argparse.Namespace) -> None:
     _write_or_print(result, args.out)
 
 
+def cmd_research_cycle(args: argparse.Namespace) -> None:
+    result = run_research_cycle(
+        benchmark_cases=args.benchmark_cases,
+        policy_cases=args.policy_cases,
+        run_dir=args.run_dir,
+        max_config_trials=args.max_config_trials,
+        max_policy_trials=args.max_policy_trials,
+        config_program=args.config_program,
+        policy_program=args.policy_program,
+    )
+    _write_or_print(result, args.out)
+
+
 def cmd_auto_improve(args: argparse.Namespace) -> None:
     result = run_auto_improve(
         cases_path=args.cases,
@@ -304,6 +318,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_tune.add_argument("--program", default="policy_program.md")
     p_tune.add_argument("--out", default=None)
     p_tune.set_defaults(func=cmd_tune_policy)
+
+    p_cycle = sub.add_parser("research-cycle")
+    p_cycle.add_argument("--benchmark-cases", required=True)
+    p_cycle.add_argument("--policy-cases", required=True)
+    p_cycle.add_argument("--run-dir", required=True)
+    p_cycle.add_argument("--max-config-trials", type=int, default=6)
+    p_cycle.add_argument("--max-policy-trials", type=int, default=8)
+    p_cycle.add_argument("--config-program", default="program.md")
+    p_cycle.add_argument("--policy-program", default="policy_program.md")
+    p_cycle.add_argument("--out", default=None)
+    p_cycle.set_defaults(func=cmd_research_cycle)
 
     p_improve = sub.add_parser("auto-improve")
     p_improve.add_argument("--cases", required=True)

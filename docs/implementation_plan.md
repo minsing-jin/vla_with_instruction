@@ -15,4 +15,6 @@
 13. Add an autoresearch-inspired self-improvement loop that searches strategist configs against benchmark objective.
 14. Add a dependency-free learned policy training path over labeled cases.
 15. Add a bounded recipe-tuning loop for the learned policy.
-16. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.
+16. Add deterministic expert-agent discussion synthesis over config and policy results.
+17. Add a combined research-cycle command that runs tuning plus discussion and persists next-step artifacts.
+18. Add loop-ready `AGENTS.md`, `prd.md`, and `prd.json` for future Dokkebi execution.

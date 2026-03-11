@@ -628,6 +628,102 @@
           "test -f /tmp/ivla_policy_tune_review/best_recipe.json && test -f /tmp/ivla_policy_tune_review/policy_ledger.jsonl"
         ]
       }
+    },
+    {
+      "id": "S-015",
+      "title": "Research discussion synthesis over expert-agent channels",
+      "status": "done",
+      "priority": 15,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Synthesize structured role-based messages from strategist and policy optimization results",
+        "Publish synthesized discussion to the file-bus transport by channel",
+        "Persist a next-plan artifact for the following Ralph iteration"
+      ],
+      "non_goals": [
+        "Live Slack or Discord delivery"
+      ],
+      "constraints": [
+        "Discussion output must be deterministic and auditable"
+      ],
+      "dependencies": [
+        "S-005",
+        "S-012",
+        "S-014"
+      ],
+      "risks": [
+        "Agent discussion becomes generic and does not drive useful next actions"
+      ],
+      "success_metrics": [
+        "Discussion tests pass",
+        "Published channels and next-plan artifacts are created"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_research_discussion.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_research_discussion.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_research_discussion.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli research-cycle --benchmark-cases examples/benchmark_cases.json --policy-cases examples/policy_cases.json --run-dir /tmp/ivla_cycle_review >/dev/null"
+        ],
+        "qa_commands": [
+          "test -f /tmp/ivla_cycle_review/bus/discussion_summary.json",
+          "test -f /tmp/ivla_cycle_review/next_plan.json"
+        ]
+      }
+    },
+    {
+      "id": "S-016",
+      "title": "Combined research-cycle orchestration",
+      "status": "done",
+      "priority": 16,
+      "mode": "phase-config",
+      "acceptance_criteria": [
+        "Run strategist config search and learned-policy tuning in one orchestration command",
+        "Persist nested strategist, policy, bus, next-plan, and cycle summary artifacts",
+        "Expose a CLI entrypoint for the full research cycle"
+      ],
+      "non_goals": [
+        "Distributed asynchronous training across machines"
+      ],
+      "constraints": [
+        "The cycle must stay bounded and deterministic on fixture datasets"
+      ],
+      "dependencies": [
+        "S-012",
+        "S-014",
+        "S-015"
+      ],
+      "risks": [
+        "The combined loop could overfit to surrogate benchmarks instead of real run artifacts"
+      ],
+      "success_metrics": [
+        "Research-cycle tests pass",
+        "CLI research-cycle smoke passes"
+      ],
+      "phase_config": {
+        "implementer_commands": [
+          "pytest -q tests/test_research_cycle.py"
+        ],
+        "testsmith_commands": [
+          "pytest -q tests/test_research_cycle.py"
+        ],
+        "verifier_commands": [
+          "pytest -q tests/test_research_cycle.py"
+        ],
+        "review_commands": [
+          "python3 -m instr_vla.cli research-cycle --benchmark-cases examples/benchmark_cases.json --policy-cases examples/policy_cases.json --run-dir /tmp/ivla_cycle >/dev/null"
+        ],
+        "qa_commands": [
+          "test -f /tmp/ivla_cycle/cycle_result.json",
+          "test -f /tmp/ivla_cycle/bus/discussion_summary.json"
+        ]
+      }
     }
   ]
 }

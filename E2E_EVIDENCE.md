@@ -1,7 +1,7 @@
 # E2E Evidence
 
-- total_stories: 14
-- done: 14
+- total_stories: 16
+- done: 16
 - pending: 0
 
 ## Story Evidence
@@ -19,6 +19,8 @@
 - S-012: present
 - S-013: present
 - S-014: present
+- S-015: present
+- S-016: present
 
 ## Scenarios
 - Compile raw rules and controls into `GameSpec`
@@ -30,4 +32,6 @@
 - Run autoresearch-inspired strategist config search and persist the best config
 - Train a lightweight learned policy from labeled cases
 - Tune learned-policy recipes and persist the best model
+- Synthesize expert-agent discussion messages onto the file bus
+- Run a combined research cycle that emits strategist results, policy results, discussion artifacts, and a next-plan package
 - Resolve optional `tiny_vla` executor adapter

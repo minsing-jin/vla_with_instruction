@@ -11,5 +11,7 @@
 - `Config Search Loop`: bounded strategist config search that keeps the best-scoring configuration.
 - `Learned Policy`: dependency-free action-label model over labeled text/observation cases.
 - `Policy Tuning Loop`: bounded recipe search that keeps the best validation-accuracy model.
+- `Discussion Synthesizer`: converts optimization results into role-specific messages and a concrete next-plan artifact.
+- `Combined Research Cycle`: runs config search, policy tuning, discussion publishing, and next-plan generation in one bounded loop.
 - `Action Specialist`: optional `tiny_vla` backend for executor-facing command generation.
 - `Research Loop`: manages experiments, strategy notes, evaluation evidence, and future Ralph-loop automation.
