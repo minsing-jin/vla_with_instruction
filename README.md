@@ -1,64 +1,81 @@
 # vla_with_instruction
 
 `vla_with_instruction` is a rule-conditioned, multi-game desktop agent platform.
-It targets whole-desktop games where the system receives game rules and controls as text, compiles them into a normalized `GameSpec`, captures desktop observations, plans high-level intents, and delegates low-latency execution to an action specialist.
+It turns game rules and controls into a normalized `GameSpec`, captures desktop observations, plans high-level intents, and delegates low-latency execution to a scripted executor or an optional `tiny_vla` backend.
 
-The repository now includes three self-improvement layers inspired by `autoresearch`:
+The repo also includes bounded self-improvement loops inspired by `autoresearch`:
 - strategist config search over deterministic benchmark cases
-- learned policy recipe tuning over labeled action cases
-- expert-agent discussion synthesis plus a combined research cycle that turns results into the next experiment plan
+- lightweight policy training and recipe tuning over labeled action cases
+- expert-agent discussion synthesis and a combined research cycle that emits the next experiment plan
 
 Source inspiration: https://github.com/karpathy/autoresearch
 
-## Design Goals
-- Generalize across desktop games through explicit `GameSpec` text conditioning.
-- Support both autonomous play and immediate HITL commands.
-- Keep `tiny_vla` intact as an executor-only baseline.
-- Allow `tiny_vla` to be used as an optional executor backend.
-- Make research iteration first-class through experiment logging, benchmark evaluation, bounded self-improvement loops, lightweight learned-policy tuning, and agent-to-agent discussion artifacts.
+## What the system does
 
-## Architecture
-- `instr_vla.core`: schemas for `GameSpec`, `Observation`, `Intent`, `AtomicAction`.
-- `instr_vla.specs`: heuristic compiler from raw rule/control text into `GameSpec`.
-- `instr_vla.desktop`: local desktop capture plus deterministic fixture capture.
-- `instr_vla.strategist`: configurable deterministic strategist baseline.
-- `instr_vla.session`: one-shot orchestration and persistent run artifact logging.
-- `instr_vla.executor`: scripted atomic executor plus optional `tiny_vla` adapter.
-- `instr_vla.inject`: dry-run and local action injection backends.
-- `instr_vla.eval`: surrogate benchmark evaluator.
-- `instr_vla.policy`: dependency-free learned policy dataset/model/train stack.
-- `instr_vla.autoresearch`: bounded config-search, learned-policy recipe tuning, and combined research-cycle loops.
-- `instr_vla.agents`: expert-agent role registry.
-- `instr_vla.comms`: file bus plus Slack/Discord placeholders.
-- `instr_vla.research`: experiment registry, strategy memory, and deterministic discussion synthesis.
-- `instr_vla.loop`: loss-minimization loop utilities.
+The current stack is organized as:
+- `Rule/Control Compiler`: raw game text -> normalized `GameSpec`
+- `Desktop Observer`: local or fixture-based `Observation` capture
+- `Strategist`: deterministic intent planner conditioned on rules, observations, and HITL commands
+- `Session Runner`: one-shot orchestration plus persisted run artifacts
+- `Scripted Executor`: intent -> atomic actions
+- `Action Injector`: dry-run logging or best-effort local GUI injection
+- `Benchmark + Research Loop`: deterministic evaluation, config search, policy tuning, and discussion artifacts
 
-## Optional tiny_vla dependency
-If `tiny_vla` is installed or available at `TINY_VLA_PATH`, the adapter can resolve it.
-Example:
+This is not yet a full neural desktop VLA. The learned parts are intentionally lightweight and bounded so the repo can serve as a stable research scaffold.
+
+## Repository layout
+
+- `instr_vla/core`: schemas for `GameSpec`, `Observation`, `Intent`, and `AtomicAction`
+- `instr_vla/specs`: compiler from rule/control text into `GameSpec`
+- `instr_vla/desktop`: local desktop capture and deterministic fixture capture
+- `instr_vla/strategist`: rule-conditioned strategist baseline
+- `instr_vla/session`: one-shot orchestration and run artifact persistence
+- `instr_vla/executor`: scripted atomic executor and optional `tiny_vla` adapter
+- `instr_vla/inject`: dry-run and local action injection backends
+- `instr_vla/eval`: deterministic benchmark evaluator
+- `instr_vla/policy`: dependency-free policy dataset, model, and training stack
+- `instr_vla/autoresearch`: config search, policy tuning, and combined research cycle
+- `instr_vla/agents`: expert-agent role registry
+- `instr_vla/research`: experiment registry, strategy memory, and discussion synthesis
+- `examples`: benchmark and policy case fixtures
+- `tests`: offline regression coverage
+
+## Install
+
+Create a virtual environment and install the package in editable mode:
+
 ```bash
-export TINY_VLA_PATH=/Users/jinminseong/Desktop/tiny_vla
-python -m instr_vla.cli resolve-tiny-vla
+cd /Users/jinminseong/Desktop/vla_with_instruction
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
 ```
 
-## Desktop capture and injection
-Best-effort local capture/injection uses the optional `desktop` extra.
+Optional extras:
+
 ```bash
-pip install '.[desktop]'
-python -m instr_vla.cli capture-observation --backend local --out-dir /tmp/ivla_obs
+pip install -e '.[desktop]'
 ```
 
-macOS notes:
-- grant Screen Recording permission for capture
-- grant Accessibility permission for input injection
-- run inside an active GUI session
+After installation, you can use either:
+- `ivla ...`
+- `python3 -m instr_vla.cli ...`
 
-For deterministic offline tests and CI, use the fixture backend and dry-run injector instead.
+Examples below use `python3 -m instr_vla.cli` because it works even before shell entrypoints are on your path.
 
 ## Quickstart
-Compile text rules into a normalized `GameSpec`:
+
+### 1. Inspect available commands
+
 ```bash
-python -m instr_vla.cli compile-game-spec \
+python3 -m instr_vla.cli --help
+python3 -m instr_vla.cli agent-roles
+```
+
+### 2. Compile rules and controls into a `GameSpec`
+
+```bash
+python3 -m instr_vla.cli compile-game-spec \
   --title "Battle Desk" \
   --genre strategy \
   --rule-text "Win: destroy the enemy HQ. Lose: if your HQ is destroyed." \
@@ -66,9 +83,10 @@ python -m instr_vla.cli compile-game-spec \
   --out /tmp/battle_desk.json
 ```
 
-Run the one-shot flow and persist a run directory:
+### 3. Run a one-shot offline session
+
 ```bash
-python -m instr_vla.cli session-once \
+python3 -m instr_vla.cli session-once \
   --title "Arena Ops" \
   --genre tactics \
   --rule-text "Win: capture two zones. Lose: if all operatives are down." \
@@ -82,44 +100,55 @@ python -m instr_vla.cli session-once \
   --resolve-executor
 ```
 
-Generate atomic actions and dry-run inject them:
+This writes a reusable run directory under `/tmp/ivla_session`.
+
+### 4. Generate atomic actions and dry-run inject them
+
 ```bash
-python -m instr_vla.cli session-actions \
+python3 -m instr_vla.cli session-actions \
   --title "Arena Ops" \
   --genre tactics \
   --rule-text "Win: click deploy." \
   --control-text $'Left Click: select operative' \
   --observation-json tests/fixtures/observation.json \
   --out /tmp/ivla_actions.json
-python -m instr_vla.cli inject-actions \
+
+python3 -m instr_vla.cli inject-actions \
   --backend dry-run \
   --actions-file /tmp/ivla_actions.json \
   --log-path /tmp/ivla_actions.jsonl
 ```
 
-Run strategist benchmark and config search:
+## Core workflows
+
+### Deterministic benchmark and strategist search
+
 ```bash
-python -m instr_vla.cli benchmark --cases examples/benchmark_cases.json
-python -m instr_vla.cli auto-improve \
+python3 -m instr_vla.cli benchmark --cases examples/benchmark_cases.json
+
+python3 -m instr_vla.cli auto-improve \
   --cases examples/benchmark_cases.json \
   --run-dir /tmp/ivla_auto \
   --max-trials 6
 ```
 
-Train and tune the lightweight learned policy:
+### Lightweight policy training and tuning
+
 ```bash
-python -m instr_vla.cli train-policy \
+python3 -m instr_vla.cli train-policy \
   --cases examples/policy_cases.json \
   --out-dir /tmp/ivla_policy
-python -m instr_vla.cli tune-policy \
+
+python3 -m instr_vla.cli tune-policy \
   --cases examples/policy_cases.json \
   --run-dir /tmp/ivla_policy_tune \
   --max-trials 8
 ```
 
-Run the full expert-agent research cycle:
+### Full research cycle
+
 ```bash
-python -m instr_vla.cli research-cycle \
+python3 -m instr_vla.cli research-cycle \
   --benchmark-cases examples/benchmark_cases.json \
   --policy-cases examples/policy_cases.json \
   --run-dir /tmp/ivla_cycle \
@@ -127,13 +156,37 @@ python -m instr_vla.cli research-cycle \
   --max-policy-trials 8
 ```
 
-Inspect roles and run tests:
+## Optional `tiny_vla` integration
+
+If `tiny_vla` is installed or available at `TINY_VLA_PATH`, the adapter can resolve it:
+
 ```bash
-python -m instr_vla.cli agent-roles
-pytest -q
+export TINY_VLA_PATH=/Users/jinminseong/Desktop/tiny_vla
+python3 -m instr_vla.cli resolve-tiny-vla
 ```
 
-## Self-improvement outputs
+`tiny_vla` remains optional and isolated as an executor backend. The repo should still work in fully offline, deterministic mode without it.
+
+## Desktop capture and local injection
+
+Best-effort capture and GUI injection require the `desktop` extra:
+
+```bash
+pip install -e '.[desktop]'
+python3 -m instr_vla.cli capture-observation --backend local --out-dir /tmp/ivla_obs
+```
+
+macOS requirements:
+- grant Screen Recording permission for capture
+- grant Accessibility permission for local input injection
+- run inside an active GUI session
+
+For CI, testing, and reproducible experiments, prefer the `fixture` capture backend and `dry-run` injector.
+
+## Output artifacts
+
+`session-once` persists a reusable run bundle.
+
 `auto-improve` writes:
 - `best_config.json`
 - `best_summary.json`
@@ -157,8 +210,35 @@ pytest -q
 - `next_plan.json`
 - `cycle_result.json`
 
-## Research Seeds
-The default strategy is inspired by:
+## Development and verification
+
+Run the default regression suite:
+
+```bash
+pytest -q
+```
+
+Useful smoke checks:
+
+```bash
+python3 -m instr_vla.cli agent-roles
+python3 -m instr_vla.cli benchmark --cases examples/benchmark_cases.json
+python3 -m instr_vla.cli research-cycle \
+  --benchmark-cases examples/benchmark_cases.json \
+  --policy-cases examples/policy_cases.json \
+  --run-dir /tmp/ivla_cycle_check
+```
+
+## Roles and docs
+
+- `AGENTS.md`: role contracts for loop-oriented agent workflows
+- `docs/architecture.md`: stack overview
+- `docs/implementation_plan.md`: ordered implementation milestones
+- `docs/codex_handoff.md`: current handoff context and next recommended slice
+
+## Research seeds
+
+The default strategy draws inspiration from:
 - RT-1: https://arxiv.org/abs/2212.06817
 - RT-2: https://arxiv.org/abs/2307.15818
 - VIMA: https://arxiv.org/abs/2210.03094
